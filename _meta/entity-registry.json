@@ -1,0 +1,31 @@
+{
+  "prefixes": {
+    "daily": "D",
+    "person": "P",
+    "project": "A",
+    "place": "L",
+    "task": "T",
+    "note": "N",
+    "idea": "I",
+    "meeting": "M",
+    "agent": "AG",
+    "run": "RUN",
+    "inbox": "IN",
+    "activity": "ACT"
+  },
+  "next": {
+    "daily": 1,
+    "person": 1,
+    "project": 1,
+    "place": 1,
+    "task": 1,
+    "note": 7,
+    "idea": 1,
+    "meeting": 1,
+    "agent": 3,
+    "run": 1,
+    "inbox": 1,
+    "activity": 1
+  },
+  "daily_filename_uses_date": true
+}

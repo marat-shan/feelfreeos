@@ -1,0 +1,35 @@
+filters:
+  and:
+    - file.inFolder("08_Places")
+    - file.ext == "md"
+    - type == "place"
+
+properties:
+  file.name:
+    displayName: Место
+  id:
+    displayName: ID
+  city:
+    displayName: Город
+  category:
+    displayName: Категория
+  status:
+    displayName: Статус
+  tags:
+    displayName: Теги
+  created:
+    displayName: Создан
+
+views:
+  - type: table
+    name: Все места
+    order:
+      - id
+      - file.name
+      - city
+      - category
+      - tags
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

@@ -1,0 +1,69 @@
+filters:
+  and:
+    - file.inFolder("17_Activities")
+    - file.ext == "md"
+    - type == "activity"
+properties:
+  file.name:
+    displayName: Событие
+  id:
+    displayName: ID
+  date:
+    displayName: Дата
+  kind:
+    displayName: Вид
+  place:
+    displayName: Место
+  attendees:
+    displayName: Кто был
+  with_me:
+    displayName: Я был
+  source:
+    displayName: Источник
+views:
+  - type: table
+    name: Все
+    filters:
+      and:
+        - with_me == true
+    order:
+      - file.name
+      - date
+      - kind
+      - place
+      - attendees
+      - with_me
+    sort:
+      - property: date
+        direction: DESC
+    columnSize:
+      file.name: 429
+  - type: table
+    name: Движ вокруг
+    filters:
+      and:
+        - with_me == false
+    order:
+      - file.name
+      - date
+      - kind
+      - place
+      - attendees
+      - source
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: По видам
+    groupBy:
+      property: kind
+      direction: ASC
+    order:
+      - file.name
+      - date
+      - place
+      - attendees
+      - with_me
+    sort:
+      - property: date
+        direction: DESC

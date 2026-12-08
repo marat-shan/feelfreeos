@@ -1,0 +1,49 @@
+filters:
+  and:
+    - file.inFolder("98_Runs")
+    - file.ext == "md"
+    - type == "run"
+properties:
+  file.name:
+    displayName: Run
+  id:
+    displayName: ID
+  agent:
+    displayName: Агент
+  status:
+    displayName: Статус
+  started:
+    displayName: Старт
+  duration_sec:
+    displayName: Сек
+  summary:
+    displayName: Итог
+views:
+  - type: table
+    name: Все запуски
+    order:
+      - started
+      - id
+      - agent
+      - status
+      - duration_sec
+      - summary
+    columnSize:
+      note.id: 86
+  - type: table
+    name: Ошибки
+    filters:
+      and:
+        - status == "fail"
+    order:
+      - started
+      - id
+      - agent
+      - summary
+  - type: table
+    name: По агенту
+    order:
+      - agent
+      - started
+      - status
+      - summary

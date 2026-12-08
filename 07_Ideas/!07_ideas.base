@@ -1,0 +1,58 @@
+filters:
+  and:
+    - file.inFolder("07_Ideas")
+    - file.ext == "md"
+    - type == "idea"
+properties:
+  file.name:
+    displayName: Идея
+  id:
+    displayName: ID
+  status:
+    displayName: Статус
+  warmth:
+    displayName: Теплота
+  tags:
+    displayName: Теги
+  created:
+    displayName: Создан
+  url:
+    displayName: URL
+views:
+  - type: table
+    name: Все идеи
+    order:
+      - id
+      - file.name
+      - status
+      - warmth
+      - tags
+      - created
+  - type: table
+    name: Backlog
+    filters:
+      and:
+        - status == "🧭"
+    order:
+      - warmth
+      - file.name
+  - type: table
+    name: Горячие
+    filters:
+      and:
+        - warmth == "hot"
+    order:
+      - created
+      - file.name
+  - type: table
+    name: Повторить
+    filters:
+      and:
+        - status == "repeat"
+    order:
+      - created
+      - file.name
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

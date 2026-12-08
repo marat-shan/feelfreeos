@@ -1,0 +1,42 @@
+filters:
+  and:
+    - file.inFolder("06_Notes")
+    - file.ext == "md"
+    - type == "note"
+properties:
+  file.name:
+    displayName: Заметка
+  id:
+    displayName: ID
+  status:
+    displayName: Статус
+  topic:
+    displayName: Тема
+  related_projects:
+    displayName: Проекты
+  lifecycle:
+    displayName: Lifecycle
+  tags:
+    displayName: Теги
+  created:
+    displayName: Создан
+views:
+  - type: table
+    name: Все заметки
+    order:
+      - file.mtime
+      - file.name
+      - topic
+      - status
+  - type: table
+    name: Активные
+    filters:
+      and:
+        - status == "active"
+    order:
+      - file.mtime
+      - file.name
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

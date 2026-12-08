@@ -1,0 +1,13 @@
+{
+  "promptDelete": false,
+  "propertiesInDocument": "visible",
+  "showLineNumber": true,
+  "newFileLocation": "folder",
+  "showUnsupportedFiles": true,
+  "attachmentFolderPath": "_attachments",
+  "newFileFolderPath": "_ephemeral",
+  "livePreview": false,
+  "alwaysUpdateLinks": true,
+  "defaultViewMode": "preview",
+  "mobilePullAction": "mobile:quick-action"
+}

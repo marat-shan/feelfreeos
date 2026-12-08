@@ -1,0 +1,25 @@
+filters:
+  and:
+    - file.inFolder("01_Daily")
+    - file.ext == "md"
+    - type == "daily"
+properties:
+  file.name:
+    displayName: День
+  id:
+    displayName: ID
+  created:
+    displayName: Создан
+  tags:
+    displayName: Теги
+views:
+  - type: table
+    name: Все дневники
+    order:
+      - file.name
+      - id
+      - created
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

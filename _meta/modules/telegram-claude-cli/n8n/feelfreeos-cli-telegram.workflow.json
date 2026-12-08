@@ -1,0 +1,507 @@
+{
+  "name": "Personal OS CLI (Telegram) - reconnect credentials",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {
+          "chatIds": "={{ [$env.TELEGRAM_PRIVATE_CHAT_ALLOWLIST, $env.TELEGRAM_GROUP_CHAT_ALLOWLIST].filter(Boolean).join(',') }}",
+          "userIds": "={{ [$env.TELEGRAM_OWNER_ID, $env.TELEGRAM_GUEST_IDS].filter(Boolean).join(',') }}"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [-1320, 100],
+      "credentials": {
+        "telegramApi": {
+          "name": "RECONNECT: Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const m=$json.message||{}; const chat=m.chat||{}; const from=m.from||{};\nconst csv=n=>(String($env[n]||'').split(',').map(x=>x.trim()).filter(Boolean));\nconst tenant=String($env.TENANT_ID||'client'); const owner=String($env.TELEGRAM_OWNER_ID||''); const privateAllowed=new Set(csv('TELEGRAM_PRIVATE_CHAT_ALLOWLIST')); const groupAllowed=new Set(csv('TELEGRAM_GROUP_CHAT_ALLOWLIST')); const guests=new Set(csv('TELEGRAM_GUEST_IDS'));\nconst actorId=String(from.id||''); const chatId=String(chat.id||''); const mode=chat.type==='private'?'direct':'forum'; const threadId=String(m.message_thread_id||0);\nconst isOwner=actorId===owner; const isGuest=guests.has(actorId); const chatAllowed=mode==='direct'?privateAllowed.has(chatId):groupAllowed.has(chatId); const authorized=chatAllowed&&(isOwner||isGuest);\nconst quoted=String(m.reply_to_message?.text||m.reply_to_message?.caption||'').trim(); const prompt=String(m.text||m.caption||'').trim(); const finalPrompt=quoted?`${prompt}\\n\\n[Quoted message]\\n${quoted}`:prompt;\nconst topicName=String(m.forum_topic_created?.name||m.forum_topic_edited?.name||m.reply_to_message?.forum_topic_created?.name||'');\nconst source=prompt.split('\\n').filter(line=>!line.trimStart().startsWith('>')&&!line.startsWith('Forwarded message')&&!line.startsWith('Пересланное сообщение')).join('\\n');\nconst verbs=/(?<![\\p{L}\\p{N}_])(?:созда(?:й|ть|дим|йте)|сдела(?:й|ть|ем)|оформ(?:и|ить)|занес(?:и|ти)|внес(?:и|ти)|завед(?:и|сти)|зафиксиру(?:й|йте|овать)|сохрани(?:ть|те)?|запиш(?:и|ите|ем)|записать|добав(?:ь|ить|ьте)|допиш(?:и|ите)|измен(?:и|ить|ите)|обнов(?:и|ить|ите)|удал(?:и|ить|ите)|закр(?:ой|ыть|ойте)|перенес(?:и|ти)|отправ(?:ь|ить|ьте)|исправ(?:ь|ить|ьте)|переимену(?:й|йте)|create|save|write|add|update|delete|remove|send|close|move|rename)(?![\\p{L}\\p{N}_])/giu;\nlet explicit_write=false; for(const match of source.matchAll(verbs)){const before=source.slice(Math.max(0,match.index-20),match.index).toLowerCase(); if(!/(?:^|\\s)(?:не|not|don't|do not)\\s*$/.test(before)){explicit_write=true;break;}}\nconst media=String(m.media_group_id||''); let kind='text', fileId='', fileName=''; if(m.voice){kind='voice';fileId=m.voice.file_id;fileName=`voice-${m.message_id}.ogg`;} else if(m.photo){kind='photo';fileId=m.photo.at(-1).file_id;fileName=`photo-${m.message_id}.jpg`;} else if(m.document){kind='document';fileId=m.document.file_id;fileName=m.document.file_name||`document-${m.message_id}`;}\nreturn [{json:{tenant_id:tenant,authorized,actor_id:actorId,actor_role:isOwner?'owner':'guest',chat_id:chatId,thread_id:threadId,chat_mode:mode,topic_name:topicName,session_key:`${tenant}:${mode}:${chatId}:${threadId}`,prompt:finalPrompt,quoted_text:quoted,explicit_write,kind,file_id:fileId,file_name:fileName,album_key:media?`${tenant}:${chatId}:${threadId}:${media}`:'',message_id:m.message_id,worker_url:isOwner?String($env.CLI_OWNER_URL):String($env.CLI_GUEST_URL)}}];"
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Normalize and authorize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1100, 100]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10000000-0000-4000-8000-000000000003",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [-880, 100]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2}, "conditions": [{"id": "20000000-0000-4000-8000-000000000041", "leftValue": "={{ $json.kind }}", "rightValue": "voice", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}, "renameOutput": true, "outputKey": "voice"},
+            {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2}, "conditions": [{"id": "20000000-0000-4000-8000-000000000042", "leftValue": "={{ $json.kind }}", "rightValue": "photo", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}, "renameOutput": true, "outputKey": "photo"},
+            {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2}, "conditions": [{"id": "20000000-0000-4000-8000-000000000043", "leftValue": "={{ $json.kind }}", "rightValue": "document", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}, "renameOutput": true, "outputKey": "document"}
+          ]
+        },
+        "options": {"fallbackOutput": "extra"}
+      },
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Content type?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [-660, 40]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.file_id }}",
+        "download": true
+      },
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Get Telegram file",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-440, -140],
+      "credentials": {
+        "telegramApi": {
+          "name": "RECONNECT: Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10000000-0000-4000-8000-000000000006",
+              "leftValue": "={{ $('Normalize and authorize').first().json.album_key }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "Album?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [440, -40]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10000000-0000-4000-8000-000000000007",
+              "leftValue": "={{ $('Normalize and authorize').first().json.kind }}",
+              "rightValue": "voice",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Voice?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [0, -140]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Transcribe voice",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [220, -240],
+      "credentials": {
+        "openAiApi": {
+          "name": "RECONNECT: OpenAI Whisper"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/files/telegram-cli/{{ $('Normalize and authorize').first().json.tenant_id }}-{{ $('Normalize and authorize').first().json.chat_id }}-{{ $('Normalize and authorize').first().json.message_id }}-{{ String($('Normalize and authorize').first().json.file_name).replace(/[^a-zA-Z0-9._-]/g, '_') }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "Save attachment",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [220, -40]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Normalize and authorize').first().json.worker_url }}/albums/register",
+        "sendHeaders": true,
+        "headerParameters": {"parameters": [{"name": "Authorization", "value": "=Bearer {{ $env.CLI_SERVICE_TOKEN }}"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({album_key:$('Normalize and authorize').first().json.album_key,path:`/files/telegram-cli/${$('Normalize and authorize').first().json.tenant_id}-${$('Normalize and authorize').first().json.chat_id}-${$('Normalize and authorize').first().json.message_id}-${String($('Normalize and authorize').first().json.file_name).replace(/[^a-zA-Z0-9._-]/g,'_')}`}) }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Collect album",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, -40]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10000000-0000-4000-8000-000000000011",
+              "leftValue": "={{ $json.leader }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Album leader?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [660, -40]
+    },
+    {
+      "parameters": {
+        "jsCode": "const n=$('Normalize and authorize').first().json;\nconst safe=String(n.file_name||'file').replace(/[^a-zA-Z0-9._-]/g,'_');\nconst singlePath=`/files/telegram-cli/${n.tenant_id}-${n.chat_id}-${n.message_id}-${safe}`;\nconst voice=n.kind==='voice'?String($json.text||$json.transcription||''):'';\nconst attachments=n.album_key?($json.paths||[]):(['photo','document'].includes(n.kind)?[singlePath]:[]);\nreturn [{json:{...n,prompt:voice?`${n.prompt}\\n\\n[voice transcription]\\n${voice}`:n.prompt,attachments}}];"
+      },
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Build job",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.worker_url }}/jobs",
+        "sendHeaders": true,
+        "headerParameters": {"parameters": [{"name": "Authorization", "value": "=Bearer {{ $env.CLI_SERVICE_TOKEN }}"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({tenant_id:$json.tenant_id,session_key:$json.session_key,prompt:$json.prompt,actor_id:$json.actor_id,actor_role:$json.actor_role,chat_mode:$json.chat_mode,topic_name:$json.topic_name,attachments:$json.attachments,explicit_write:$json.explicit_write}) }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000013",
+      "name": "Submit job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 100]
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "id": "00000000-0000-4000-8000-000000000014",
+      "name": "Wait before poll",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1320, 100]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Build job').first().json.worker_url }}/jobs/{{ $('Submit job').first().json.job_id }}",
+        "sendHeaders": true,
+        "headerParameters": {"parameters": [{"name": "Authorization", "value": "=Bearer {{ $env.CLI_SERVICE_TOKEN }}"}]},
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000015",
+      "name": "Poll job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 100]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10000000-0000-4000-8000-000000000016",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000016",
+      "name": "Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1760, 100]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2}, "conditions": [{"id": "20000000-0000-4000-8000-000000000171", "leftValue": "={{ $json.status }}", "rightValue": "error", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}, "renameOutput": true, "outputKey": "error"},
+            {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2}, "conditions": [{"id": "20000000-0000-4000-8000-000000000172", "leftValue": "={{ $json.status }}", "rightValue": "cancelled", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}, "renameOutput": true, "outputKey": "cancelled"}
+          ]
+        },
+        "options": {"fallbackOutput": "extra"}
+      },
+      "id": "00000000-0000-4000-8000-000000000017",
+      "name": "Terminal status?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1980, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw=String($json.result?.text||$json.error||'No response').replace(/\\r\\n?/g,'\\n');\nconst esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst escAttr=s=>esc(s).replace(/\"/g,'&quot;');\nconst inline=source=>{const tokens=[];const keep=html=>`\\uE000${tokens.push(html)-1}\\uE001`;let s=String(source);s=s.replace(/`([^`\\n]+)`/g,(_,body)=>keep(`<code>${esc(body)}</code>`));s=s.replace(/\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,(_,label,url)=>keep(`<a href=\"${escAttr(url)}\">${esc(label)}</a>`));s=esc(s);s=s.replace(/\\*\\*([^*\\n]+)\\*\\*/g,'<b>$1</b>').replace(/__([^_\\n]+)__/g,'<b>$1</b>').replace(/~~([^~\\n]+)~~/g,'<s>$1</s>').replace(/(?<!\\*)\\*([^*\\n]+)\\*(?!\\*)/g,'<i>$1</i>').replace(/(?<!_)_([^_\\n]+)_(?!_)/g,'<i>$1</i>');return s.replace(/\\uE000(\\d+)\\uE001/g,(_,i)=>tokens[Number(i)]);};\nconst splitRaw=(value,max=2500)=>{const out=[];let rest=String(value);while(esc(rest).length>max){let lo=1,hi=rest.length;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(esc(rest.slice(0,mid)).length<=max)lo=mid;else hi=mid-1;}let cut=lo;const natural=Math.max(rest.lastIndexOf('\\n',cut),rest.lastIndexOf(' ',cut));if(natural>=Math.min(500,Math.floor(cut/2)))cut=natural;out.push(rest.slice(0,cut));rest=rest.slice(cut).trimStart();}if(rest||!out.length)out.push(rest);return out;};\nconst lines=raw.split('\\n'),blocks=[];const add=html=>{if(html)blocks.push(html);};\nfor(let i=0;i<lines.length;){const line=lines[i];if(!line.trim()){i++;continue;}const fence=line.match(/^```\\s*([\\w+-]*)\\s*$/);if(fence){const language=(fence[1]||'').replace(/[^\\w+-]/g,'');const body=[];i++;while(i<lines.length&&!/^```\\s*$/.test(lines[i]))body.push(lines[i++]);if(i<lines.length)i++;for(const part of splitRaw(body.join('\\n'),3500)){const cls=language?` class=\"language-${language}\"`:'';add(`<pre><code${cls}>${esc(part)}</code></pre>`);}continue;}if(/^>\\s?/.test(line)){const quote=[];while(i<lines.length&&/^>\\s?/.test(lines[i]))quote.push(lines[i++].replace(/^>\\s?/,''));for(const part of splitRaw(quote.join('\\n')))add(`<blockquote>${inline(part)}</blockquote>`);continue;}if(/^\\s*(?:[-*+] |\\d+[.)] )/.test(line)){const items=[];while(i<lines.length&&/^\\s*(?:[-*+] |\\d+[.)] )/.test(lines[i]))items.push(lines[i++]);let run=[];const flush=()=>{if(run.length){add(run.join('\\n'));run=[];}};for(const item of items){const match=item.match(/^\\s*(?:([-*+])|(\\d+)[.)])\\s+([\\s\\S]*)$/);const prefix=match[2]?`${match[2]}.`:'•';for(const part of splitRaw(match[3],2300)){const rendered=`${prefix} ${inline(part)}`;if((run.join('\\n').length+rendered.length+1)>3600)flush();run.push(rendered);}}flush();continue;}const heading=line.match(/^#{1,6}\\s+(.+)$/);if(heading){for(const part of splitRaw(heading[1]))add(`<b>${inline(part)}</b>`);i++;continue;}const paragraph=[];while(i<lines.length&&lines[i].trim()&&!/^```|^>\\s?|^\\s*(?:[-*+] |\\d+[.)] )|^#{1,6}\\s+/.test(lines[i]))paragraph.push(lines[i++]);for(const part of splitRaw(paragraph.join('\\n')))add(inline(part));}\nconst limit=3900,chunks=[];let current='';for(const block of blocks){const separator=current?'\\n\\n':'';if(current.length+separator.length+block.length<=limit){current+=separator+block;}else{if(current)chunks.push(current);current=block;}}if(current)chunks.push(current);if(!chunks.length)chunks.push('No response');if(chunks.some(chunk=>chunk.length>limit))throw new Error('formatter produced an oversized closed block');return chunks.map((html,index)=>({json:{html,index,result_files:$json.result?.result_files||[]}}));"
+      },
+      "id": "00000000-0000-4000-8000-000000000018",
+      "name": "Markdown to Telegram HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1980, 20]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Build job').first().json.chat_id }}",
+        "text": "={{ $json.html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "message_thread_id": "={{ $('Build job').first().json.thread_id }}"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000019",
+      "name": "Send HTML reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [2200, 20],
+      "credentials": {
+        "telegramApi": {
+          "name": "RECONNECT: Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "10000000-0000-4000-8000-000000000020",
+              "leftValue": "={{ ($json.result_files || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "10000000-0000-4000-8000-000000000021",
+              "leftValue": "={{ $json.index }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000020",
+      "name": "Has result files?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [2200, 140]
+    },
+    {
+      "parameters": {
+        "jsCode": "return ($json.result_files||[]).map(path=>({json:{path}}));"
+      },
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "Result files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2420, 140]
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.path }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Read result file",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [2640, 140]
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Build job').first().json.chat_id }}",
+        "binaryData": true,
+        "additionalFields": {
+          "message_thread_id": "={{ $('Build job').first().json.thread_id }}"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000023",
+      "name": "Send result file",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [2860, 140],
+      "credentials": {
+        "telegramApi": {
+          "name": "RECONNECT: Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "This chat or sender is not allowed.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "message_thread_id": "={{ $json.thread_id }}"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000024",
+      "name": "Reject request",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-660, 320],
+      "credentials": {
+        "telegramApi": {
+          "name": "RECONNECT: Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{...$('Normalize and authorize').first().json,result:{text:$json.error||'The sidecar job failed.',result_files:[]}}}];"
+      },
+      "id": "00000000-0000-4000-8000-000000000025",
+      "name": "Build error reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2200, 260]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {"main": [[{"node": "Normalize and authorize", "type": "main", "index": 0}]]},
+    "Normalize and authorize": {"main": [[{"node": "Authorized?", "type": "main", "index": 0}]]},
+    "Authorized?": {"main": [[{"node": "Content type?", "type": "main", "index": 0}], [{"node": "Reject request", "type": "main", "index": 0}]]},
+    "Content type?": {"main": [[{"node": "Get Telegram file", "type": "main", "index": 0}], [{"node": "Get Telegram file", "type": "main", "index": 0}], [{"node": "Get Telegram file", "type": "main", "index": 0}], [{"node": "Build job", "type": "main", "index": 0}]]},
+    "Get Telegram file": {"main": [[{"node": "Voice?", "type": "main", "index": 0}]]},
+    "Voice?": {"main": [[{"node": "Transcribe voice", "type": "main", "index": 0}], [{"node": "Save attachment", "type": "main", "index": 0}]]},
+    "Transcribe voice": {"main": [[{"node": "Build job", "type": "main", "index": 0}]]},
+    "Save attachment": {"main": [[{"node": "Album?", "type": "main", "index": 0}]]},
+    "Album?": {"main": [[{"node": "Collect album", "type": "main", "index": 0}], [{"node": "Build job", "type": "main", "index": 0}]]},
+    "Collect album": {"main": [[{"node": "Album leader?", "type": "main", "index": 0}]]},
+    "Album leader?": {"main": [[{"node": "Build job", "type": "main", "index": 0}], []]},
+    "Build job": {"main": [[{"node": "Submit job", "type": "main", "index": 0}]]},
+    "Submit job": {"main": [[{"node": "Wait before poll", "type": "main", "index": 0}]]},
+    "Wait before poll": {"main": [[{"node": "Poll job", "type": "main", "index": 0}]]},
+    "Poll job": {"main": [[{"node": "Done?", "type": "main", "index": 0}]]},
+    "Done?": {"main": [[{"node": "Markdown to Telegram HTML", "type": "main", "index": 0}], [{"node": "Terminal status?", "type": "main", "index": 0}]]},
+    "Terminal status?": {"main": [[{"node": "Build error reply", "type": "main", "index": 0}], [{"node": "Build error reply", "type": "main", "index": 0}], [{"node": "Wait before poll", "type": "main", "index": 0}]]},
+    "Markdown to Telegram HTML": {"main": [[{"node": "Send HTML reply", "type": "main", "index": 0}, {"node": "Has result files?", "type": "main", "index": 0}]]},
+    "Has result files?": {"main": [[{"node": "Result files", "type": "main", "index": 0}], []]},
+    "Result files": {"main": [[{"node": "Read result file", "type": "main", "index": 0}]]},
+    "Read result file": {"main": [[{"node": "Send result file", "type": "main", "index": 0}]]},
+    "Build error reply": {"main": [[{"node": "Markdown to Telegram HTML", "type": "main", "index": 0}]]}
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}

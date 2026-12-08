@@ -1,0 +1,48 @@
+filters:
+  and:
+    - file.inFolder("04_Agents")
+    - file.ext == "md"
+    - type == "agent"
+properties:
+  file.name:
+    displayName: Агент
+  id:
+    displayName: ID
+  status:
+    displayName: Статус
+  kind:
+    displayName: Тип
+  schedule:
+    displayName: Расписание
+  last_run:
+    displayName: Последний запуск
+  last_status:
+    displayName: Послед. статус
+  created:
+    displayName: Создан
+views:
+  - type: table
+    name: Все агенты
+    order:
+      - id
+      - file.name
+      - status
+      - kind
+      - schedule
+      - last_status
+    columnSize:
+      note.id: 111
+  - type: table
+    name: Активные
+    filters:
+      and:
+        - status == "active"
+    order:
+      - id
+      - file.name
+      - schedule
+      - last_status
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

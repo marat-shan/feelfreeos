@@ -1,0 +1,48 @@
+filters:
+  and:
+    - file.inFolder("02_People")
+    - file.ext == "md"
+    - type == "person"
+properties:
+  file.name:
+    displayName: Имя
+  id:
+    displayName: ID
+  city:
+    displayName: Регион
+  status:
+    displayName: Статус
+  last_contact:
+    displayName: Последний контакт
+  next_followup:
+    displayName: Follow-up
+  tags:
+    displayName: Теги
+  created:
+    displayName: Создан
+views:
+  - type: table
+    name: Все контакты
+    order:
+      - id
+      - file.name
+      - city
+      - last_contact
+      - next_followup
+      - tags
+    columnSize:
+      note.id: 71
+  - type: table
+    name: Нужен follow-up
+    filters:
+      and:
+        - next_followup != ""
+        - next_followup <= today() + "14 days"
+    order:
+      - next_followup
+      - file.name
+      - city
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

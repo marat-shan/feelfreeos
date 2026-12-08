@@ -1,0 +1,80 @@
+name: ${STACK_NAME:-telegram-claude-cli}
+
+x-sidecar: &sidecar
+  build:
+    context: ./sidecar
+    args:
+      CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-latest}
+  restart: unless-stopped
+  user: "1000:1000"
+  init: true
+  networks: [telegram_cli_network]
+  expose: ["8110"]
+  environment: &sidecar-env
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set ANTHROPIC_API_KEY}
+    CLI_SERVICE_TOKEN: ${CLI_SERVICE_TOKEN:?set CLI_SERVICE_TOKEN}
+    TENANT_ID: ${TENANT_ID:?set TENANT_ID}
+    CLAUDE_MODEL: ${CLAUDE_MODEL:-sonnet}
+    CLAUDE_MAX_BUDGET_USD: ${CLAUDE_MAX_BUDGET_USD:-3}
+    CLIENT_NAME: ${CLIENT_NAME:-the vault owner}
+    CLIENT_LANGUAGE: ${CLIENT_LANGUAGE:-English}
+    CLIENT_STYLE: ${CLIENT_STYLE:-warm, concise, calm, and evidence-based}
+    WORKSPACE: /workspace
+    STATE_DIR: /state
+    SHARED_STATE_DIR: /shared
+    FILES_ROOT: /files/telegram-cli
+    CLAUDE_HOME: /state/claude-home
+    MCP_GENERATED_CONFIG_DIR: /state/config
+    MCP_READ_PATH: /state/config/mcp-read.json
+    MCP_FULL_PATH: /state/config/mcp-full.json
+    MCP_READ_CONFIG_FILE: /run/config/mcp-read.json
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs:
+    - /tmp:size=256m,mode=1777
+  volumes:
+    - ${MCP_READ_CONFIG_PATH:?set MCP_READ_CONFIG_PATH}:/run/config/mcp-read.json:ro
+    - ${VERIFIED_SKILLS_PATH:?set VERIFIED_SKILLS_PATH}:/state/claude-home/.claude/skills:ro
+    - telegram_cli_shared:/shared
+    - ${TELEGRAM_FILES_PATH:?set TELEGRAM_FILES_PATH}:/files/telegram-cli
+
+services:
+  claude_cli_owner:
+    <<: *sidecar
+    environment:
+      <<: *sidecar-env
+      CLI_ROLE: owner
+      MCP_FULL_CONFIG_FILE: /run/config/mcp-full.json
+    volumes:
+      - ${MCP_READ_CONFIG_PATH:?set MCP_READ_CONFIG_PATH}:/run/config/mcp-read.json:ro
+      - ${MCP_FULL_CONFIG_PATH:?set MCP_FULL_CONFIG_PATH}:/run/config/mcp-full.json:ro
+      - ${VERIFIED_SKILLS_PATH:?set VERIFIED_SKILLS_PATH}:/state/claude-home/.claude/skills:ro
+      - ${VAULT_PATH:?set VAULT_PATH}:/workspace:rw
+      - telegram_cli_owner_state:/state
+      - telegram_cli_shared:/shared
+      - ${TELEGRAM_FILES_PATH:?set TELEGRAM_FILES_PATH}:/files/telegram-cli
+
+  claude_cli_guest:
+    <<: *sidecar
+    environment:
+      <<: *sidecar-env
+      CLI_ROLE: guest
+    volumes:
+      - ${MCP_READ_CONFIG_PATH:?set MCP_READ_CONFIG_PATH}:/run/config/mcp-read.json:ro
+      - ${VERIFIED_SKILLS_PATH:?set VERIFIED_SKILLS_PATH}:/state/claude-home/.claude/skills:ro
+      - ${VAULT_PATH:?set VAULT_PATH}:/workspace:ro
+      - telegram_cli_guest_state:/state
+      - telegram_cli_shared:/shared
+      - ${TELEGRAM_FILES_PATH:?set TELEGRAM_FILES_PATH}:/files/telegram-cli
+
+networks:
+  telegram_cli_network:
+    name: ${N8N_DOCKER_NETWORK:?set N8N_DOCKER_NETWORK}
+    external: true
+
+volumes:
+  telegram_cli_owner_state:
+  telegram_cli_guest_state:
+  telegram_cli_shared:

@@ -1,0 +1,30 @@
+feelfreeOS
+Copyright (c) 2026 Marat Shan
+https://github.com/marat-shan/feelfreeos
+https://www.instagram.com/marat.shan/
+
+The LICENSE file (MIT + Commons Clause) covers the original content of this
+repository: notes, templates, rules, skills, modules and scripts.
+
+Third-party Obsidian community plugins bundled in .obsidian/plugins/ are NOT
+covered by that license. Each plugin remains under its own license and belongs
+to its authors:
+
+- Better Word Count — Luke Leppan
+- Buttons — shabegom
+- Calendar — Liam Cain
+- Commander — jsmorabito & phibr0
+- Copilot — Logan Yang
+- Dataview — Michael Brenan
+- Folder notes — Lost Paul
+- Auto Link Title — Matt Furden
+- Git — Vinzent03
+- Linter — Victor Tao
+- Meta Bind — Moritz Jung
+- Tasks — Obsidian Tasks Group (Clare Macrae, Ilyas Landikov, Martin Schenck)
+- QuickAdd — Christian B. B. Houmann
+- Tabs — Huajin
+- Templater — SilentVoid
+
+Plugins are included only so the vault works out of the box. Their source code
+and licenses are available in the Obsidian community plugin directory.

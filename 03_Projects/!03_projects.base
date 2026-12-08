@@ -1,0 +1,67 @@
+filters:
+  and:
+    - file.inFolder("03_Projects")
+    - file.ext == "md"
+    - type == "project"
+properties:
+  file.name:
+    displayName: Проект
+  id:
+    displayName: ID
+  status:
+    displayName: Статус
+  lifecycle:
+    displayName: Lifecycle
+  area:
+    displayName: Область
+  parent:
+    displayName: Parent
+  deadline:
+    displayName: Дедлайн
+  external_tracker_url:
+    displayName: Tracker
+  repo:
+    displayName: Repo
+  tags:
+    displayName: Теги
+  created:
+    displayName: Создан
+views:
+  - type: table
+    name: Все проекты
+    order:
+      - id
+      - file.name
+      - status
+      - lifecycle
+      - area
+      - deadline
+      - tags
+  - type: table
+    name: Активные
+    filters:
+      and:
+        - status == "active"
+    order:
+      - deadline
+      - file.name
+  - type: table
+    name: Areas
+    filters:
+      and:
+        - lifecycle == "area"
+    order:
+      - file.name
+      - status
+  - type: table
+    name: С внешним трекером
+    filters:
+      and:
+        - external_tracker_url != ""
+    order:
+      - file.name
+      - external_tracker_url
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

@@ -1,0 +1,60 @@
+filters:
+  and:
+    - file.inFolder("05_Tasks")
+    - file.ext == "md"
+    - type == "task"
+properties:
+  file.name:
+    displayName: Задача
+  id:
+    displayName: ID
+  status:
+    displayName: Статус
+  priority:
+    displayName: Приоритет
+  due:
+    displayName: Срок
+  project:
+    displayName: Проект
+  area:
+    displayName: Область
+  created:
+    displayName: Создан
+  sync_source:
+    displayName: Источник
+  external_tracker_url:
+    displayName: Tracker URL
+views:
+  - type: table
+    name: Все задачи
+    order:
+      - due
+      - priority
+      - file.name
+      - status
+      - project
+      - sync_source
+  - type: table
+    name: Открытые
+    filters:
+      and:
+        - status == "todo"
+    order:
+      - priority
+      - due
+      - file.name
+  - type: table
+    name: Из внешнего трекера
+    filters:
+      and:
+        - sync_source != ""
+        - sync_source != "manual"
+    order:
+      - sync_source
+      - status
+      - due
+      - file.name
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

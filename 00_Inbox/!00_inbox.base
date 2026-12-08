@@ -1,0 +1,58 @@
+filters:
+  and:
+    - file.inFolder("00_Inbox")
+    - file.ext == "md"
+    - type == "inbox"
+properties:
+  file.name:
+    displayName: Запись
+  id:
+    displayName: ID
+  kind:
+    displayName: Тип
+  status:
+    displayName: Статус
+  requires_response:
+    displayName: Ждёт ответа
+  priority:
+    displayName: Приоритет
+  agent:
+    displayName: Источник
+  created:
+    displayName: Создан
+views:
+  - type: table
+    name: Все записи
+    order:
+      - created
+      - id
+      - kind
+      - status
+      - requires_response
+      - priority
+      - file.name
+  - type: table
+    name: Требуют ответа
+    filters:
+      and:
+        - status == "open"
+        - requires_response == true
+    order:
+      - priority
+      - created
+      - file.name
+      - agent
+  - type: table
+    name: Открытые FYI
+    filters:
+      and:
+        - status == "open"
+        - requires_response == false
+    order:
+      - created
+      - kind
+      - file.name
+  - type: cards
+    name: Карточки
+    order:
+      - file.name

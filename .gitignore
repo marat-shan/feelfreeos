@@ -1,0 +1,65 @@
+# Secrets
+.cursor/credentials/*.json
+.cursor/credentials/*.key
+.env
+.env.*
+*.env
+!*.env.example
+
+# Obsidian runtime / local UI
+.obsidian/workspace*.json
+.obsidian/cache/
+.obsidian/copilot-index-*.json
+.obsidian/vault-stats.json
+.obsidian/github-sync.log
+.obsidian/github-sync-metadata.json
+
+# Plugin settings: ignore by default
+.obsidian/plugins/*/data.json
+
+# Keep deterministic workflow plugin configs
+!.obsidian/plugins/quickadd/data.json
+!.obsidian/plugins/templater-obsidian/data.json
+!.obsidian/plugins/cmdr/data.json
+!.obsidian/plugins/calendar/data.json
+!.obsidian/plugins/obsidian-linter/data.json
+!.obsidian/plugins/dataview/data.json
+!.obsidian/plugins/obsidian-tasks-plugin/data.json
+
+# Binary attachments (store externally if needed)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.svg
+*.heic
+*.heif
+*.pdf
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.ogg
+*.mp4
+*.mov
+*.webm
+*.mkv
+
+# Runtime artifacts
+_import/
+_meta/cron_logs/
+99_Archive/
+
+# OS junk
+.DS_Store
+Thumbs.db
+._*
+
+# Local plans
+.cursor/plans/
+
+# Temp files
+*.tmp
+*.bak
+*.swp

@@ -1,0 +1,44 @@
+filters:
+  and:
+    - file.inFolder("09_Meetings")
+    - file.ext == "md"
+    - type == "meeting"
+properties:
+  file.name:
+    displayName: Встреча
+  id:
+    displayName: ID
+  date:
+    displayName: Дата
+  project:
+    displayName: Проект
+  status:
+    displayName: Статус
+  attendees:
+    displayName: Участники
+  source:
+    displayName: Источник
+  tags:
+    displayName: Теги
+  created:
+    displayName: Создан
+views:
+  - type: table
+    name: Все встречи
+    order:
+      - date
+      - file.name
+      - project
+      - id
+      - tags
+      - source
+  - type: table
+    name: По проекту
+    order:
+      - project
+      - date
+      - file.name
+  - type: cards
+    name: Карточки
+    order:
+      - file.name
