@@ -4,7 +4,9 @@
 
 ![feelfreeOS — a second brain as a graph in Obsidian](https://feelfree.shamar.site/files/feelfreeos-graph.gif)
 
-### 📄 [What it is and why — presentation (PDF, in Russian) →](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf)
+### 📄 [What it is and why — presentation (PDF, 11 slides) →](https://feelfree.shamar.site/files/feelfreeos-v1-en.pdf)
+
+Also in Russian: [feelfreeos-v1-ru.pdf](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf)
 
 A second brain for people who work in Claude Code, Codex and Cursor. Projects, people, meetings, ideas and notes live in one folder on your computer. Your AI agent reads it on its own: it knows all your context, files new things in the right place, and you never have to explain twice.
 
