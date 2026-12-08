@@ -22,9 +22,39 @@ The agent asks 5 short questions (language, name, what you do, city, tone) and t
 
 **You need:** a Claude, ChatGPT or Cursor subscription (from $20/month). Obsidian is free if you want to browse the base visually. Nothing else.
 
+## How your second brain is organized
+
+Your head shouldn't hold everything. The base splits life and work into **types of things** — people, projects, meetings, ideas — one folder per type, one note per thing. Every note has a permanent ID and links to others, so the agent finds context in seconds instead of you re-explaining it.
+
+| Folder | What lives here | Why it matters |
+|---|---|---|
+| `00_Inbox` | Questions and alerts from agents that need your answer | One place to check — nothing gets lost in chats |
+| `01_Daily` | Daily note: plans, thoughts, results of the day | The entry point: write anything here, the agent files it where it belongs |
+| `02_People` | One note per person: who they are, history, agreements | "What did I promise Oleg?" — answered in a second |
+| `03_Projects` | One note per project: goal, milestones, decisions, files | Order across dozens or hundreds of projects |
+| `05_Tasks` | Tasks, or a mirror of your task manager | Agent sees what's on your plate |
+| `06_Notes` | Knowledge: guides, research, how-tos | Learned once — reused forever |
+| `07_Ideas` | Ideas, plans, things to try | Ideas stop dying in phone notes |
+| `08_Places` | Places: cafes, offices, trips | Context for meetings and plans |
+| `09_Meetings` | Work meetings: decisions, who promised what, deadlines | Every call turns into actions, not forgotten talk |
+| `17_Activities` | Personal events: hikes, birthdays, sports, parties | Personal life kept separate from work |
+| `04_Agents` | A card for every automation: what it does, schedule, how to fix | You always know what runs for you |
+| `98_Runs` | Run logs — only failures and real changes | Problems are visible, noise is not |
+
+## `_scripts` — the agent keeps and reuses its work
+
+When the agent solves a repeating task (import a table, send a digest, archive old items), it doesn't throw the solution away. It saves a script to `_scripts/`, adds a card to `04_Agents/` and reuses it next time. The system gets **better every day**: what took an hour once now runs in seconds.
+
+- `run.sh` — one entry point for all scripts.
+- `_cron_common.py` — shared helpers, so every new script is short and consistent.
+- `launchd/` — run scripts on a schedule (macOS).
+- Examples: `cron_example.py`, `import_example.py`, `inbox.py`, `notify_telegram.py`.
+
+Rules for the agent live in `_meta/rules/`, ready-made modules (Google, Telegram) — in `_meta/modules/`.
+
 ## What is included
 
-- Entity folders: `01_Daily` ... `09_Meetings`, `17_Activities` (personal events), plus `04_Agents` and `98_Runs`.
+- Entity folders (see the table above) with templates and Obsidian Base views.
 - Templates in `_templates/` with auto-ID assignment via Templater scripts.
 - Registry `_meta/entity-registry.json` for deterministic IDs.
 - Obsidian Base views (`!XX_*.base`) and project MOC.
