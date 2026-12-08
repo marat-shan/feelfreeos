@@ -25,9 +25,11 @@ Author: **Marat** · [Instagram @marat.shan](https://www.instagram.com/marat.sha
 
 ## 🌱 Start in 2 minutes
 
-1. **Download.** Green **Code → Download ZIP** button at the top of this page, unzip anywhere. Or `git clone https://github.com/marat-shan/feelfreeos.git`.
-2. **Open the folder** in Cursor, Claude Code or Codex.
-3. **Tell the agent:** `set up the system for me`.
+🩵 **Download.** Green **Code → Download ZIP** button at the top of this page, unzip somewhere handy (Documents or Desktop — as your working folder).
+
+🩵 **Open the folder as a project** in Cursor, Claude Code or Codex.
+
+💜 **Tell the agent:** `set up the system for me`.
 
 The agent asks 5 short questions (language, name, what you do, city, tone) and tailors the base to you.
 
