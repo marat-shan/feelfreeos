@@ -13,6 +13,7 @@ A second brain for people who work in Claude Code, Codex and Cursor. Projects, p
 - **Local.** Plain `.md` files on your disk. Account banned? Open the folder in another agent and keep working.
 - **Any agent.** Claude Code, Codex, Cursor — the rules for them are already in the folder.
 - **Obsidian is optional.** Free, a nice way to browse the base on desktop and phone.
+- **Life and work, one brain.** Family, health, fitness and habits sit right next to your projects, business and new ideas.
 
 Author: **Marat Shan** · [Instagram @marat.shan](https://www.instagram.com/marat.shan/)
 
@@ -44,6 +45,15 @@ Your head shouldn't hold everything. The base splits life and work into **types 
 | `17_Activities` | Personal events: hikes, birthdays, sports, parties | Personal life kept separate from work |
 | `04_Agents` | A card for every automation: what it does, schedule, how to fix | You always know what runs for you |
 | `98_Runs` | Run logs — only failures and real changes | Problems are visible, noise is not |
+
+**Easy to add.** These types aren't in the template yet, but your agent sets up any of them from one request ("add an Energy type"): folder, template, IDs and table view.
+
+| Type | What lives here | Why it matters |
+|---|---|---|
+| `Energy` | What inspires and recharges you: thoughts, quotes, songs, movies, people | Your own first-aid kit for low-energy days |
+| `Media` | Books, movies, courses — with key ideas and takeaways | What you read actually sticks and gets used |
+| `MediaFlow` | Saves from social media: reels, posts, threads | Set up auto-export of your saves — no more graveyard of bookmarks |
+| `Skills` | Skills you're building: languages, sports, tools — with levels | Your agent knows your level, suggests the next step and tracks progress |
 
 ## `_scripts` — the agent keeps and reuses its work
 
