@@ -2,6 +2,8 @@
 
 [English](README.md) · **Русский**
 
+![feelfreeOS — второй мозг в виде графа в Obsidian](https://feelfree.shamar.site/files/feelfreeos-graph.gif)
+
 ### 📄 [Что это и зачем — презентация (PDF, 11 слайдов) →](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf)
 
 Второй мозг для тех, кто работает в Claude Code, Codex и Cursor. Проекты, люди, встречи, идеи и заметки — в одной папке на вашем компьютере. ИИ-агент читает её сам: он в курсе всех ваших дел, раскладывает новое по местам, и объяснять заново не нужно.
