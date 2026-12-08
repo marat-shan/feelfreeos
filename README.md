@@ -6,6 +6,8 @@ A second brain for people who work in Claude Code, Codex and Cursor: all your pr
 
 Author: **Marat Shan** · [Instagram @marat.shan](https://www.instagram.com/marat.shan/)
 
+Presentation (RU, PDF): [feelfreeos-v1-ru.pdf](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf)
+
 ## What is included
 
 - Entity folders: `01_Daily` ... `09_Meetings`, `17_Activities` (personal events), plus `04_Agents` and `98_Runs`.
