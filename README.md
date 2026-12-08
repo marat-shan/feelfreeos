@@ -1,12 +1,48 @@
 # feelfreeOS
 
-A second brain for people who work in Claude Code, Codex and Cursor: all your projects, people, meetings and notes in one local folder of Markdown files that any AI agent understands. Obsidian is an optional free viewer on desktop and phone.
+**Русский** · [English](#english)
 
-Второй мозг для тех, кто работает в Claude Code, Codex и Cursor: проекты, люди, встречи и заметки — в одной локальной папке Markdown-файлов, которую понимает любой ИИ-агент. Obsidian — бесплатный просмотр с компьютера и телефона.
+Второй мозг для тех, кто работает в Claude Code, Codex и Cursor. Проекты, люди, встречи, идеи и заметки — в одной папке на вашем компьютере. ИИ-агент читает её сам: он в курсе всех ваших дел, раскладывает новое по местам, и объяснять заново не нужно.
 
-Author: **Marat Shan** · [Instagram @marat.shan](https://www.instagram.com/marat.shan/)
+- **Всё локально.** Обычные файлы `.md` на вашем диске. Заблокировали аккаунт — открыли папку в другом агенте и работаете дальше.
+- **Любой агент.** Claude Code, Codex, Cursor — правила для них уже лежат в папке.
+- **Obsidian — по желанию.** Бесплатно, удобно смотреть базу с компьютера и телефона.
 
-Presentation (RU, PDF): [feelfreeos-v1-ru.pdf](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf)
+Презентация: [feelfreeos-v1-ru.pdf](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf) · Автор: **Марат Шан** · [Instagram @marat.shan](https://www.instagram.com/marat.shan/)
+
+## Запуск за 2 минуты
+
+1. **Скачать.** Зелёная кнопка **Code → Download ZIP** вверху страницы, распаковать в удобное место. Или `git clone https://github.com/marat-shan/feelfreeos.git`.
+2. **Открыть папку** в Cursor, Claude Code или Codex.
+3. **Написать агенту:** `настрой систему под меня`.
+
+Агент задаст 5 коротких вопросов (язык, имя, чем занимаетесь, город, тон общения) и настроит базу под вас. Дальше просто работайте: пишите агенту про проекты, людей, встречи — он сам заведёт заметки и свяжет их между собой.
+
+**Что нужно:** подписка Claude, ChatGPT или Cursor (от $20 в месяц). Obsidian — бесплатно, если хотите смотреть базу глазами. Больше ничего.
+
+---
+
+<a id="english"></a>
+
+**English**
+
+A second brain for people who work in Claude Code, Codex and Cursor. Projects, people, meetings, ideas and notes live in one folder on your computer. Your AI agent reads it on its own: it knows all your context, files new things in the right place, and you never have to explain twice.
+
+- **Local.** Plain `.md` files on your disk. Account banned? Open the folder in another agent and keep working.
+- **Any agent.** Claude Code, Codex, Cursor — the rules for them are already in the folder.
+- **Obsidian is optional.** Free, a nice way to browse the base on desktop and phone.
+
+## Start in 2 minutes
+
+1. **Download.** Green **Code → Download ZIP** button at the top of this page, unzip anywhere. Or `git clone https://github.com/marat-shan/feelfreeos.git`.
+2. **Open the folder** in Cursor, Claude Code or Codex.
+3. **Tell the agent:** `set up the system for me`.
+
+The agent asks 5 short questions (language, name, what you do, city, tone) and tailors the base to you. Then just work: tell the agent about projects, people and meetings — it creates the notes and links them.
+
+**You need:** a Claude, ChatGPT or Cursor subscription (from $20/month). Obsidian is free if you want to browse the base visually. Nothing else.
+
+---
 
 ## What is included
 
@@ -27,14 +63,13 @@ Presentation (RU, PDF): [feelfreeos-v1-ru.pdf](https://feelfree.shamar.site/file
 - Internal references use full wikilinks with IDs: `[[A001 Landing]]`.
 - IDs are generated via QuickAdd + Templater + `_meta/entity-registry.json`.
 
-## Quick start
+## Obsidian setup (optional)
 
-1. Open vault in Obsidian.
-2. Install/enable community plugins listed in `.obsidian/community-plugins.json`.
+1. Open the folder as a vault in Obsidian.
+2. Allow community plugins — they are already included in `.obsidian/plugins/`.
 3. Verify Templater `user_scripts_folder` = `_templates/scripts`.
-4. Open the folder in Cursor (or Claude Code) and write «настрой систему под меня» — the agent asks 5 questions and fills `_meta/rules/personal.md`.
-5. Use QuickAdd choices to create new entities.
-6. Open `Home.md` as your daily dashboard.
+4. Use QuickAdd choices to create new entities.
+5. Open `Home.md` as your daily dashboard.
 
 ## Key files
 
