@@ -1,5 +1,7 @@
 # feelfreeOS
 
+### 📄 [Что это и зачем — презентация (PDF, 11 слайдов) →](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf)
+
 **Русский** · [English](#english)
 
 Второй мозг для тех, кто работает в Claude Code, Codex и Cursor. Проекты, люди, встречи, идеи и заметки — в одной папке на вашем компьютере. ИИ-агент читает её сам: он в курсе всех ваших дел, раскладывает новое по местам, и объяснять заново не нужно.
@@ -25,6 +27,8 @@
 <a id="english"></a>
 
 **English**
+
+### 📄 [What it is and why — presentation (PDF, in Russian) →](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf)
 
 A second brain for people who work in Claude Code, Codex and Cursor. Projects, people, meetings, ideas and notes live in one folder on your computer. Your AI agent reads it on its own: it knows all your context, files new things in the right place, and you never have to explain twice.
 
