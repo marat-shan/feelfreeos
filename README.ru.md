@@ -4,6 +4,8 @@
 
 ![feelfreeOS — второй мозг в виде графа в Obsidian](https://feelfree.shamar.site/files/feelfreeos-graph.gif)
 
+### 🌐 [Сайт: feelfree.shamar.site →](https://feelfree.shamar.site/ru/)
+
 ### 📄 [Что это и зачем — презентация (PDF, 11 слайдов) →](https://feelfree.shamar.site/files/feelfreeos-v1-ru.pdf)
 
 На английском: [feelfreeos-v1-en.pdf](https://feelfree.shamar.site/files/feelfreeos-v1-en.pdf)
