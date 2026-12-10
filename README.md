@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-![feelfreeOS — a second brain as a graph in Obsidian](https://feelfree.shamar.site/files/feelfreeos-graph.gif)
+![feelfreeOS — a second brain as a graph in Obsidian](https://feelfree.shamar.site/files/feelfreeos-graph.webp)
 
 ### 🌐 [Website: feelfree.shamar.site →](https://feelfree.shamar.site/)
 

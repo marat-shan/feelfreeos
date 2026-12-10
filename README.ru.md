@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский**
 
-![feelfreeOS — второй мозг в виде графа в Obsidian](https://feelfree.shamar.site/files/feelfreeos-graph.gif)
+![feelfreeOS — второй мозг в виде графа в Obsidian](https://feelfree.shamar.site/files/feelfreeos-graph.webp)
 
 ### 🌐 [Сайт: feelfree.shamar.site →](https://feelfree.shamar.site/ru/)
 
